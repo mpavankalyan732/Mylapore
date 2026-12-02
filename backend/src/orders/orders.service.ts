@@ -4,6 +4,7 @@ import { OrderStatus, Prisma } from '@prisma/client';
 import { randomBytes } from 'crypto';
 import { safeEqual } from '../common/staff.guard';
 import { canTransition, KITCHEN_VISIBLE } from '../common/order-status';
+import { authoritativeName } from './customer-identity';
 import { RealtimeGateway } from '../kitchen/realtime.gateway';
 import { OutboxService } from '../outbox/outbox.service';
 import { PaymentsService } from '../payments/payments.service';
@@ -71,11 +72,14 @@ export class OrdersService {
     try {
       const order = await this.prisma.$transaction(async (tx) => {
         const phone = normalisePhone(dto.customer.phone);
-        const customer = await tx.customer.upsert({
-          where: { phone },
-          update: { name: dto.customer.name, email: dto.customer.email, language: dto.customer.language },
-          create: { phone, name: dto.customer.name, email: dto.customer.email, language: dto.customer.language ?? 'EN' },
-        });
+        // Identity rule (see customer-identity.ts): a signed-in account decides the name; a guest never renames an existing customer.
+        const account = userId ? await tx.user.findUnique({ where: { id: userId } }) : null;
+        const known = await tx.customer.findUnique({ where: { phone } });
+        const name = authoritativeName({ typed: dto.customer.name, account, existing: known?.name });
+        const email = dto.customer.email ?? account?.email ?? known?.email ?? undefined;
+        const customer = known
+          ? await tx.customer.update({ where: { id: known.id }, data: { name, email, language: dto.customer.language } })
+          : await tx.customer.create({ data: { phone, name, email, language: dto.customer.language ?? 'EN' } });
         const created = await tx.order.create({
           data: {
             orderNumber: this.newOrderNumber(),

@@ -113,6 +113,7 @@ export class AgentService {
       createdAt: o.createdAt.toISOString(),
       confirmedAt: o.confirmedAt?.toISOString() ?? null,
       timeline: (o.statusEvents ?? []).map((e) => ({ status: e.status, at: e.at.toISOString() })),
+      customerId: o.customerId,
       customerName: o.customer.name,
       deliveryPincode: o.deliveryPincode,
       deliveryAddress: (o.deliveryAddress as Record<string, string> | null) ?? null,
