@@ -1,0 +1,87 @@
+/* Chat launcher: the website's own look (tokens from app/globals.css). Light and dark follow :root[data-theme]. */
+.launcher {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40; /* above the page, below the cart drawer / sheets and Salesforce's own window */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 20px 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow-lg);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+.launcher:hover:not(:disabled) {
+  background: var(--accent-d);
+  transform: translateY(-1px);
+}
+.launcher:active:not(:disabled) {
+  transform: translateY(0);
+}
+.launcher:focus-visible {
+  outline: 3px solid var(--warm);
+  outline-offset: 3px;
+}
+/* Loading: muted, clearly not clickable yet */
+.launcher:disabled {
+  cursor: default;
+}
+.waiting {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.mark {
+  flex: none;
+}
+.label {
+  white-space: nowrap;
+}
+
+/* Phones: keep clear of the bottom navigation (66px) and of the floating cart pill the site shows above it. */
+@media (max-width: 760px) {
+  .launcher {
+    right: 16px;
+    bottom: calc(66px + 14px + env(safe-area-inset-bottom, 0px));
+  }
+  /* The site raises its own content by 150px when the floating cart is on screen; do the same. */
+  :global(body):has(:global(.floating-cart)) .launcher {
+    bottom: calc(66px + 14px + 64px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Very narrow screens: icon only, so it never covers checkout buttons. The label stays available to screen readers. */
+@media (max-width: 480px) {
+  .launcher {
+    width: 52px;
+    height: 52px;
+    padding: 0;
+  }
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launcher {
+    transition: none;
+  }
+  .launcher:hover:not(:disabled) {
+    transform: none;
+  }
+}
