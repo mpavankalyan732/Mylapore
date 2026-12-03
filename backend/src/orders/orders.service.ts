@@ -157,9 +157,26 @@ export class OrdersService {
       deliveryFeePaise: o.deliveryFeePaise,
       totalPaise: o.totalPaise,
       createdAt: o.createdAt,
+      /** The customer this order belongs to: the stable id and the name we hold (not whatever was typed on this order). */
+      customerId: o.customerId,
+      customerName: o.customer?.name ?? null,
+      /** The same amounts in rupees (the paise fields above are kept). Salesforce reads these. */
+      currency: 'INR',
+      subtotal: o.subtotalPaise / 100,
+      tax: o.taxPaise / 100,
+      deliveryFee: o.deliveryFeePaise / 100,
+      total: o.totalPaise / 100,
       /** Real status changes with their times (oldest first). The tracker shows these, never a timer. */
       timeline: (o.statusEvents ?? []).map((e) => ({ status: e.status, at: e.at })),
-      items: o.items.map((i) => ({ name: i.nameSnapshot, quantity: i.quantity, unitPricePaise: i.unitPricePaise, lineTotalPaise: i.lineTotalPaise })),
+      items: o.items.map((i) => ({
+        menuItemId: i.menuItemId,
+        name: i.nameSnapshot,
+        quantity: i.quantity,
+        unitPricePaise: i.unitPricePaise,
+        lineTotalPaise: i.lineTotalPaise,
+        unitPrice: i.unitPricePaise / 100,
+        lineTotal: i.lineTotalPaise / 100,
+      })),
     };
   }
 
