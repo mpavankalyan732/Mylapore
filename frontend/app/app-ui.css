@@ -158,3 +158,19 @@ input[aria-invalid='true'] { border-color: var(--danger); background: color-mix(
 /* polish */
 .totals dd, .grand, .stepper output, .cart-lines span:last-child { font-variant-numeric: tabular-nums; }
 @media (hover: none) { .card:hover .card-img, .mind:hover .mind-img { transform: none; } }
+
+/* ---- Salesforce chat button position ----
+   The chat frame is position:fixed at z-index 999 (above every layer of this site, which tops out at 120), so the site can never
+   cover it; the risk is the other way round: the button covering the site. Salesforce positions it with these two variables
+   (the same ones its supported `chatButtonPosition` setting writes). `html:root` outranks the :root rule Salesforce injects later.
+   Desktop keeps Salesforce's default (24px / 24px). On phones the button moves up above the 66px bottom navigation, and a bit
+   further when the floating cart pill is showing, so it never hides Home, Menu, Cart or Place order. */
+@media (max-width: 760px) {
+  html:root {
+    --eswButtonBottom: calc(66px + 12px + env(safe-area-inset-bottom, 0px));
+    --eswButtonRight: 14px;
+  }
+  html:root:has(.floating-cart) {
+    --eswButtonBottom: calc(66px + 12px + 64px + env(safe-area-inset-bottom, 0px));
+  }
+}
